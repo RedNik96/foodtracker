@@ -13,6 +13,8 @@ The goal is to design an application that leverages springboots slice test for i
 
 Use the Maven wrapper; Java 25 is required. Docker must be running for tests and local runs, because Testcontainers provides Postgres.
 
+Run all tests with `./mvnw test`.
+
 Start the app locally with `./mvnw spring-boot:test-run`. Plain `spring-boot:run` has no datasource and fails. The dev database is discarded on shutdown.
 
 ## Architecture
