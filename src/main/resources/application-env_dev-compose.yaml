@@ -1,0 +1,6 @@
+# Local development against the database from docker-compose.yml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/foodtracker
+    username: foodtracker
+    password: foodtracker

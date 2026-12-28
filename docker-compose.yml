@@ -1,0 +1,25 @@
+# Local development database that keeps its data. Start with: docker compose up -d --wait
+name: foodtracker
+
+services:
+  postgres:
+    # Keep in sync with TestcontainersConfiguration
+    image: postgres:18.0
+    environment:
+      POSTGRES_DB: foodtracker
+      POSTGRES_USER: foodtracker
+      POSTGRES_PASSWORD: foodtracker
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18 images keep their data below this directory, no longer in /var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Check over TCP: the temporary server used during first-time initialisation only listens on the socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U foodtracker -d foodtracker"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

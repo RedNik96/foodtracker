@@ -11,11 +11,23 @@ The goal is to design an application that leverages springboots slice test for i
 
 ## Commands
 
-Use the Maven wrapper; Java 25 is required. Docker must be running for tests and local runs, because Testcontainers provides Postgres.
+Use the Maven wrapper; Java 25 is required. Docker must be running for tests and local runs.
 
 Run all tests with `./mvnw test`.
 
-Start the app locally with `./mvnw spring-boot:test-run`. Plain `spring-boot:run` has no datasource and fails. The dev database is discarded on shutdown.
+Start the app locally in one of two ways. Plain `spring-boot:run` without a profile has no datasource and fails.
+
+- **Persistent data:** `docker compose up -d --wait`, then `./mvnw spring-boot:run -Dspring-boot.run.profiles=env_dev-compose`. `docker compose down` keeps the data; `docker compose down -v` deletes it.
+- **Fixed data:** `./mvnw spring-boot:test-run` starts a throwaway Testcontainers database with the same items every time. It activates the `env_dev-testcontainers` profile itself.
+
+Profiles prefixed with `env_` contain only environment-specific configuration, such as connections. Configuration of application behavior belongs in separate profiles without that prefix.
+
+## Test data
+
+- `src/test/resources/db/devdata`: fixed data for `spring-boot:test-run`, loaded by Flyway only in the `env_dev-testcontainers` profile. `DevDataTest` checks that it still fits the schema.
+- `src/test/resources/sql/<feature>`: rows that must already exist for a test case, attached with `@Sql` to the class or method.
+- Builders such as `ItemTestBuilder`: objects the test creates itself.
+- Tests start with an empty schema. `@DataJdbcTest` rolls back after each test; `@SpringBootTest` does not, so such tests need `@Transactional` or their own cleanup.
 
 ## Architecture
 
@@ -23,3 +35,4 @@ Start the app locally with `./mvnw spring-boot:test-run`. Plain `spring-boot:run
 - The empty `<license>`, `<developers>`, etc. elements in `pom.xml` are intentional: they stop those values being inherited from the Spring Boot parent POM.
 - The domain assigns UUIDs, and Spring Data JDBC's `save()` treats a non-null ID as an existing row and issues an `UPDATE`. Persistence adapters must create rows with `JdbcAggregateOperations.insert(...)`.
 - `items.created_at` and `items.updated_at` are filled by database defaults and not mapped in Java. Nothing refreshes `updated_at` yet, so code that adds updates must set it.
+- Never edit a migration that has already been applied. Persistent databases then fail to start with a Flyway checksum error; add a new migration instead.

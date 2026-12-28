@@ -12,7 +12,9 @@ import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
 
+import static de.nikdev.foodtracker.item.domain.ItemTestBuilder.anItem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -27,20 +29,21 @@ class ItemPersistenceAdapterTest {
 	private JdbcTemplate jdbcTemplate;
 
 	@Test
-	void createdItemCanBeReadBack() {
-		Item item = item("Skyr", "Arla", "63.00");
+	@Sql("/sql/item/skyr.sql")
+	void findsExistingItem() {
+		UUID id = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
-		assertThat(adapter.create(item)).isEqualTo(item);
-		assertThat(adapter.findById(item.id())).contains(item);
+		assertThat(adapter.findById(id)).contains(new Item(id, "Skyr", "Arla", new BigDecimal("63.00"),
+				new BigDecimal("11.00"), new BigDecimal("4.00"), new BigDecimal("0.20")));
 	}
 
 	@Test
-	void itemWithoutBrandCanBeReadBack() {
-		Item item = item("Banana", null, "89.00");
+	@Sql("/sql/item/banana_without_brand.sql")
+	void findsExistingItemWithoutBrand() {
+		UUID id = UUID.fromString("22222222-2222-2222-2222-222222222222");
 
-		adapter.create(item);
-
-		assertThat(adapter.findById(item.id())).contains(item);
+		assertThat(adapter.findById(id)).contains(new Item(id, "Banana", null, new BigDecimal("89.00"),
+				new BigDecimal("1.10"), new BigDecimal("22.80"), new BigDecimal("0.30")));
 	}
 
 	@Test
@@ -49,8 +52,25 @@ class ItemPersistenceAdapterTest {
 	}
 
 	@Test
+	void createdItemCanBeReadBack() {
+		Item item = anItem().build();
+
+		assertThat(adapter.create(item)).isEqualTo(item);
+		assertThat(adapter.findById(item.id())).contains(item);
+	}
+
+	@Test
+	void createdItemWithoutBrandCanBeReadBack() {
+		Item item = anItem().withName("Banana").withoutBrand().build();
+
+		adapter.create(item);
+
+		assertThat(adapter.findById(item.id())).contains(item);
+	}
+
+	@Test
 	void databaseFillsInTimestamps() {
-		Item item = item("Skyr", "Arla", "63.00");
+		Item item = anItem().build();
 
 		adapter.create(item);
 
@@ -61,15 +81,10 @@ class ItemPersistenceAdapterTest {
 
 	@Test
 	void databaseRejectsNegativeNutritionValue() {
-		Item item = item("Antimatter", null, "-1.00");
+		Item item = anItem().withCaloriesPer100g("-1.00").build();
 
 		assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> adapter.create(item))
 			.withMessageContaining("calories_per_100g");
-	}
-
-	private static Item item(String name, String brand, String calories) {
-		return new Item(UUID.randomUUID(), name, brand, new BigDecimal(calories), new BigDecimal("11.00"),
-				new BigDecimal("4.00"), new BigDecimal("0.20"));
 	}
 
 }
