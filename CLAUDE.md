@@ -17,7 +17,7 @@ Use these terms in code, tests and database names:
 - **Product**: the concrete item, such as a banana of a certain brand, with its own nutrition values. Records of what was eaten refer to products.
 - Articles and products are linked n-m: an article can be fulfilled by many products, and a product can fulfil many articles.
 
-`Article` does not exist in code yet. Do not use "item" for new domain concepts.
+`Article` owns the link and holds the IDs of its products. Do not use "item" for new domain concepts.
 
 ## Project structure
 
@@ -50,7 +50,7 @@ Run all tests with `./mvnw test`.
 Start the app locally in one of two ways. Plain `spring-boot:run` without a profile has no datasource and fails.
 
 - **Persistent data:** `docker compose up -d --wait`, then `./mvnw spring-boot:run -Dspring-boot.run.profiles=env_dev-compose`. `docker compose down` keeps the data; `docker compose down -v` deletes it.
-- **Fixed data:** `./mvnw spring-boot:test-run` starts a throwaway Testcontainers database with the same products every time. It activates the `env_dev-testcontainers` profile itself.
+- **Fixed data:** `./mvnw spring-boot:test-run` starts a throwaway Testcontainers database with the same data every time. It activates the `env_dev-testcontainers` profile itself.
 
 Profiles prefixed with `env_` contain only environment-specific configuration, such as connections. Configuration of application behavior belongs in separate profiles without that prefix.
 
@@ -66,6 +66,6 @@ Profiles prefixed with `env_` contain only environment-specific configuration, s
 - Spring Boot 4 splits starters by technology: this project uses `spring-boot-starter-webmvc` and the matching `spring-boot-starter-webmvc-test`, not the Boot 3 `spring-boot-starter-web` / `spring-boot-starter-test`. When adding a technology, add its matching `-test` starter too. Many test and auto-configuration classes also moved packages, so Boot 3 imports may not compile.
 - The empty `<license>`, `<developers>`, etc. elements in `pom.xml` are intentional: they stop those values being inherited from the Spring Boot parent POM.
 - The domain assigns UUIDs, and Spring Data JDBC's `save()` treats a non-null ID as an existing row and issues an `UPDATE`. Persistence adapters must create rows with `JdbcAggregateOperations.insert(...)`.
-- `products.created_at` and `products.updated_at` are filled by database defaults and not mapped in Java. Nothing refreshes `updated_at` yet, so code that adds updates must set it.
+- The `created_at` and `updated_at` columns of `products` and `articles` are filled by database defaults and not mapped in Java. Nothing refreshes `updated_at` yet, so code that adds updates must set it.
 - Flyway migrations are in `src/main/resources/db/migration/foodtracker`. A profile that sets `spring.flyway.locations` replaces the default, so it must list this folder too.
 - Never edit a migration that has already been applied. Persistent databases then fail to start with a Flyway checksum error; add a new migration instead.

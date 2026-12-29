@@ -21,7 +21,15 @@ class DevDataTest {
 	@Test
 	void devProductsAreLoaded() {
 		assertThat(jdbcTemplate.queryForList("SELECT name FROM products", String.class))
-			.containsExactlyInAnyOrder("Banana", "Chicken breast", "Olive oil", "Skyr", "Spaghetti");
+			.containsExactlyInAnyOrder("Banana", "Banana", "Chicken breast", "Olive oil", "Skyr", "Spaghetti");
+	}
+
+	@Test
+	void devArticlesAreLinkedToProducts() {
+		assertThat(jdbcTemplate.queryForList("""
+				SELECT a.name FROM articles a
+				JOIN article_products ap ON ap.article_id = a.id
+				""", String.class)).containsExactlyInAnyOrder("Banana", "Banana", "Pasta", "Spaghetti");
 	}
 
 }
