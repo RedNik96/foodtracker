@@ -5,6 +5,12 @@ CREATE TABLE articles (
     updated_at timestamptz  NOT NULL DEFAULT now()
 );
 
+-- set_updated_at() is defined in V1.
+CREATE TRIGGER articles_set_updated_at
+    BEFORE UPDATE ON articles
+    FOR EACH ROW
+    EXECUTE FUNCTION set_updated_at();
+
 -- "Banana" and "banana" are the same article.
 CREATE UNIQUE INDEX articles_name_key ON articles (lower(name));
 

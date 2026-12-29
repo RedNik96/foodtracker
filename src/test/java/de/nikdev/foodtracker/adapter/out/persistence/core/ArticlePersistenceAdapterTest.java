@@ -91,6 +91,22 @@ class ArticlePersistenceAdapterTest {
 	}
 
 	@Test
+	void databaseRefreshesUpdatedAtOnUpdate() {
+		UUID id = UUID.randomUUID();
+		jdbcTemplate.update("""
+				INSERT INTO articles (id, name, created_at, updated_at)
+				VALUES (?, 'Apple', '2026-01-01T12:00:00Z', '2026-01-01T12:00:00Z')
+				""", id);
+
+		jdbcTemplate.update("UPDATE articles SET name = 'Renamed' WHERE id = ?", id);
+
+		assertThat(jdbcTemplate.queryForObject("""
+				SELECT created_at = '2026-01-01T12:00:00Z' AND updated_at = now()
+				FROM articles WHERE id = ?
+				""", Boolean.class, id)).isTrue();
+	}
+
+	@Test
 	void databaseRejectsNameThatDiffersOnlyInCase() {
 		Article article = anArticle().withName("banana").build();
 

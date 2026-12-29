@@ -80,6 +80,22 @@ class ProductPersistenceAdapterTest {
 	}
 
 	@Test
+	void databaseRefreshesUpdatedAtOnUpdate() {
+		UUID id = UUID.randomUUID();
+		jdbcTemplate.update("""
+				INSERT INTO products (id, name, calories_per_100g, protein_per_100g, carbohydrates_per_100g, fat_per_100g, created_at, updated_at)
+				VALUES (?, 'Skyr', 63, 11, 4, 0.2, '2026-01-01T12:00:00Z', '2026-01-01T12:00:00Z')
+				""", id);
+
+		jdbcTemplate.update("UPDATE products SET name = 'Renamed' WHERE id = ?", id);
+
+		assertThat(jdbcTemplate.queryForObject("""
+				SELECT created_at = '2026-01-01T12:00:00Z' AND updated_at = now()
+				FROM products WHERE id = ?
+				""", Boolean.class, id)).isTrue();
+	}
+
+	@Test
 	void databaseRejectsNegativeNutritionValue() {
 		Product product = aProduct().withCaloriesPer100g("-1.00").build();
 
