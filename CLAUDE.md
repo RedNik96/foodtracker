@@ -34,10 +34,12 @@ de.nikdev.foodtracker
 └── config               Spring configuration, e.g. registering use cases as beans
 ```
 
-- `domain` contains all business logic, including use cases and ports. It must not import from `adapter`, `config` or Spring. Use cases are registered as beans in `config`, and transactions are handled outside `domain`.
+- `domain` contains all business logic, including use cases and ports. It may use only itself and the JDK, so no `adapter`, `config`, Spring or other libraries. Use cases are registered as beans in `config`, and transactions are handled outside `domain`.
 - `domain.core` contains only what several functions need. It must not depend on any function. Data and logic of a single function, such as recipe steps, stay in that function's package.
-- Functions may use `core`, but not each other's internals.
-- `adapter` contains the code that connects to the outside: `in` calls the use cases, `out` implements the ports.
+- Functions may use `core`, but not each other. If a function needs data from another one, it defines its own port.
+- `adapter` contains the code that connects to the outside: `in` calls the use cases, `out` implements the ports. They do not use each other.
+
+`ArchitectureTest` enforces these rules. When a rule changes, change the test and this section together.
 
 ## Commands
 
