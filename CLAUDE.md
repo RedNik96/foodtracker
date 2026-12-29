@@ -65,4 +65,5 @@ Profiles prefixed with `env_` contain only environment-specific configuration, s
 - The empty `<license>`, `<developers>`, etc. elements in `pom.xml` are intentional: they stop those values being inherited from the Spring Boot parent POM.
 - The domain assigns UUIDs, and Spring Data JDBC's `save()` treats a non-null ID as an existing row and issues an `UPDATE`. Persistence adapters must create rows with `JdbcAggregateOperations.insert(...)`.
 - `products.created_at` and `products.updated_at` are filled by database defaults and not mapped in Java. Nothing refreshes `updated_at` yet, so code that adds updates must set it.
+- Flyway migrations are in `src/main/resources/db/migration/foodtracker`. A profile that sets `spring.flyway.locations` replaces the default, so it must list this folder too.
 - Never edit a migration that has already been applied. Persistent databases then fail to start with a Flyway checksum error; add a new migration instead.
