@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## project information
+## Project information
 
 This project is designed to showcase different concepts of spring boot, port and adapters, testcontainers and acceptance testing using cucumber.
 Different technologies (like a database, a keycloak as idp, etc.) will be added step by step.
@@ -18,6 +18,28 @@ Use these terms in code, tests and database names:
 - Articles and products are linked n-m: an article can be fulfilled by many products, and a product can fulfil many articles.
 
 The existing `Item` class and `items` table represent a **Product** and have not been renamed yet. `Article` does not exist in code yet. Do not use "item" for new domain concepts.
+
+## Project structure
+
+This project keeps business logic and infrastructure code separated by adopting the ports and adapters architecture.
+
+```text
+de.nikdev.foodtracker
+├── domain
+│   ├── core             Article, Product and their repository ports
+│   └── <function>       model, use cases and ports of one function, e.g. recipe
+├── adapter
+│   ├── in/web           one subpackage per function
+│   └── out/persistence  one subpackage per function
+└── config               Spring configuration, e.g. registering use cases as beans
+```
+
+- `domain` contains all business logic, including use cases and ports. It must not import from `adapter`, `config` or Spring. Use cases are registered as beans in `config`, and transactions are handled outside `domain`.
+- `domain.core` contains only what several functions need. It must not depend on any function. Data and logic of a single function, such as recipe steps, stay in that function's package.
+- Functions may use `core`, but not each other's internals.
+- `adapter` contains the code that connects to the outside: `in` calls the use cases, `out` implements the ports.
+
+The existing code does not follow this structure yet. It is organized by feature in `item/domain`, `item/application/port/out` and `item/adapter/out/persistence`. Put new code into the structure above.
 
 ## Commands
 
