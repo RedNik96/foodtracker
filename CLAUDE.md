@@ -7,7 +7,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This project is designed to showcase different concepts of spring boot, port and adapters, testcontainers and acceptance testing using cucumber.
 Different technologies (like a database, a keycloak as idp, etc.) will be added step by step.
 
-The goal is to design an application that leverages springboots slice test for increased testability aswell as integrating testcontainers for testing and development purposes. Furthermore, this project should demonstrate how to implement differen type of tests like unit, integration, e2e and acceptance tests.
+The goal is to design an application that leverages springboot's slice test for increased testability as well as integrating testcontainers for testing and development purposes. Furthermore, this project should demonstrate how to implement different type of tests like unit, integration, e2e and acceptance tests.
+
+## Domain language
+
+Use these terms in code, tests and database names:
+
+- **Article**: the abstract item, such as "banana", regardless of brand. Recipes refer to articles, because any banana will do.
+- **Product**: the concrete item, such as a banana of a certain brand, with its own nutrition values. Records of what was eaten refer to products.
+- Articles and products are linked n-m: an article can be fulfilled by many products, and a product can fulfil many articles.
+
+The existing `Item` class and `items` table represent a **Product** and have not been renamed yet. `Article` does not exist in code yet. Do not use "item" for new domain concepts.
 
 ## Commands
 
