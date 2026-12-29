@@ -91,6 +91,17 @@ class ArticlePersistenceAdapterTest {
 	}
 
 	@Test
+	void databaseFillsInTimestampOfProductLinks() {
+		Article article = anArticle().withProductIds(SKYR).build();
+
+		adapter.create(article);
+
+		assertThat(jdbcTemplate.queryForObject("SELECT created_at = now() FROM article_products WHERE article_id = ?",
+				Boolean.class, article.id()))
+			.isTrue();
+	}
+
+	@Test
 	void databaseRefreshesUpdatedAtOnUpdate() {
 		UUID id = UUID.randomUUID();
 		jdbcTemplate.update("""

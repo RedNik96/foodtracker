@@ -17,6 +17,7 @@ CREATE UNIQUE INDEX articles_name_key ON articles (lower(name));
 CREATE TABLE article_products (
     article_id uuid NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
     product_id uuid NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (article_id, product_id)
 );
 
