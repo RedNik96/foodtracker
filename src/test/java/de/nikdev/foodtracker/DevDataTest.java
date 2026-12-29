@@ -19,8 +19,8 @@ class DevDataTest {
 	private JdbcTemplate jdbcTemplate;
 
 	@Test
-	void devItemsAreLoaded() {
-		assertThat(jdbcTemplate.queryForList("SELECT name FROM items", String.class))
+	void devProductsAreLoaded() {
+		assertThat(jdbcTemplate.queryForList("SELECT name FROM products", String.class))
 			.containsExactlyInAnyOrder("Banana", "Chicken breast", "Olive oil", "Skyr", "Spaghetti");
 	}
 

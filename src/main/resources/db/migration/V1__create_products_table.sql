@@ -1,4 +1,4 @@
-CREATE TABLE items (
+CREATE TABLE products (
     id                     uuid PRIMARY KEY,
     name                   varchar(255)  NOT NULL,
     brand                  varchar(255),

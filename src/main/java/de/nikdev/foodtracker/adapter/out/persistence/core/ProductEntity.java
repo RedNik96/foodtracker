@@ -1,16 +1,16 @@
-package de.nikdev.foodtracker.item.adapter.out.persistence;
+package de.nikdev.foodtracker.adapter.out.persistence.core;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import de.nikdev.foodtracker.item.domain.Item;
+import de.nikdev.foodtracker.domain.core.Product;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
-@Table("items")
-record ItemEntity(
+@Table("products")
+record ProductEntity(
 		@Id UUID id,
 		String name,
 		String brand,
@@ -19,13 +19,13 @@ record ItemEntity(
 		@Column("carbohydrates_per_100g") BigDecimal carbohydratesPer100g,
 		@Column("fat_per_100g") BigDecimal fatPer100g) {
 
-	static ItemEntity fromDomain(Item item) {
-		return new ItemEntity(item.id(), item.name(), item.brand(), item.caloriesPer100g(), item.proteinPer100g(),
-				item.carbohydratesPer100g(), item.fatPer100g());
+	static ProductEntity fromDomain(Product product) {
+		return new ProductEntity(product.id(), product.name(), product.brand(), product.caloriesPer100g(),
+				product.proteinPer100g(), product.carbohydratesPer100g(), product.fatPer100g());
 	}
 
-	Item toDomain() {
-		return new Item(id, name, brand, caloriesPer100g, proteinPer100g, carbohydratesPer100g, fatPer100g);
+	Product toDomain() {
+		return new Product(id, name, brand, caloriesPer100g, proteinPer100g, carbohydratesPer100g, fatPer100g);
 	}
 
 }

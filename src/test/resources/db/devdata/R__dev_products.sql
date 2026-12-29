@@ -1,5 +1,5 @@
--- Fixed items for spring-boot:test-run. Runs after all versioned migrations.
-INSERT INTO items (id, name, brand, calories_per_100g, protein_per_100g, carbohydrates_per_100g, fat_per_100g, created_at, updated_at)
+-- Fixed products for spring-boot:test-run. Runs after all versioned migrations.
+INSERT INTO products (id, name, brand, calories_per_100g, protein_per_100g, carbohydrates_per_100g, fat_per_100g, created_at, updated_at)
 VALUES
     ('00000000-0000-0000-0000-000000000001', 'Banana',         NULL,      89.00,  1.10, 22.80,   0.30, '2026-01-01T12:00:00Z', '2026-01-01T12:00:00Z'),
     ('00000000-0000-0000-0000-000000000002', 'Chicken breast', NULL,     165.00, 31.00,  0.00,   3.60, '2026-01-01T12:00:00Z', '2026-01-01T12:00:00Z'),

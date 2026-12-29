@@ -17,7 +17,7 @@ Use these terms in code, tests and database names:
 - **Product**: the concrete item, such as a banana of a certain brand, with its own nutrition values. Records of what was eaten refer to products.
 - Articles and products are linked n-m: an article can be fulfilled by many products, and a product can fulfil many articles.
 
-The existing `Item` class and `items` table represent a **Product** and have not been renamed yet. `Article` does not exist in code yet. Do not use "item" for new domain concepts.
+`Article` does not exist in code yet. Do not use "item" for new domain concepts.
 
 ## Project structure
 
@@ -39,8 +39,6 @@ de.nikdev.foodtracker
 - Functions may use `core`, but not each other's internals.
 - `adapter` contains the code that connects to the outside: `in` calls the use cases, `out` implements the ports.
 
-The existing code does not follow this structure yet. It is organized by feature in `item/domain`, `item/application/port/out` and `item/adapter/out/persistence`. Put new code into the structure above.
-
 ## Commands
 
 Use the Maven wrapper; Java 25 is required. Docker must be running for tests and local runs.
@@ -50,7 +48,7 @@ Run all tests with `./mvnw test`.
 Start the app locally in one of two ways. Plain `spring-boot:run` without a profile has no datasource and fails.
 
 - **Persistent data:** `docker compose up -d --wait`, then `./mvnw spring-boot:run -Dspring-boot.run.profiles=env_dev-compose`. `docker compose down` keeps the data; `docker compose down -v` deletes it.
-- **Fixed data:** `./mvnw spring-boot:test-run` starts a throwaway Testcontainers database with the same items every time. It activates the `env_dev-testcontainers` profile itself.
+- **Fixed data:** `./mvnw spring-boot:test-run` starts a throwaway Testcontainers database with the same products every time. It activates the `env_dev-testcontainers` profile itself.
 
 Profiles prefixed with `env_` contain only environment-specific configuration, such as connections. Configuration of application behavior belongs in separate profiles without that prefix.
 
@@ -58,7 +56,7 @@ Profiles prefixed with `env_` contain only environment-specific configuration, s
 
 - `src/test/resources/db/devdata`: fixed data for `spring-boot:test-run`, loaded by Flyway only in the `env_dev-testcontainers` profile. `DevDataTest` checks that it still fits the schema.
 - `src/test/resources/sql/<feature>`: rows that must already exist for a test case, attached with `@Sql` to the class or method.
-- Builders such as `ItemTestBuilder`: objects the test creates itself.
+- Builders such as `ProductTestBuilder`: objects the test creates itself.
 - Tests start with an empty schema. `@DataJdbcTest` rolls back after each test; `@SpringBootTest` does not, so such tests need `@Transactional` or their own cleanup.
 
 ## Architecture
@@ -66,5 +64,5 @@ Profiles prefixed with `env_` contain only environment-specific configuration, s
 - Spring Boot 4 splits starters by technology: this project uses `spring-boot-starter-webmvc` and the matching `spring-boot-starter-webmvc-test`, not the Boot 3 `spring-boot-starter-web` / `spring-boot-starter-test`. When adding a technology, add its matching `-test` starter too. Many test and auto-configuration classes also moved packages, so Boot 3 imports may not compile.
 - The empty `<license>`, `<developers>`, etc. elements in `pom.xml` are intentional: they stop those values being inherited from the Spring Boot parent POM.
 - The domain assigns UUIDs, and Spring Data JDBC's `save()` treats a non-null ID as an existing row and issues an `UPDATE`. Persistence adapters must create rows with `JdbcAggregateOperations.insert(...)`.
-- `items.created_at` and `items.updated_at` are filled by database defaults and not mapped in Java. Nothing refreshes `updated_at` yet, so code that adds updates must set it.
+- `products.created_at` and `products.updated_at` are filled by database defaults and not mapped in Java. Nothing refreshes `updated_at` yet, so code that adds updates must set it.
 - Never edit a migration that has already been applied. Persistent databases then fail to start with a Flyway checksum error; add a new migration instead.

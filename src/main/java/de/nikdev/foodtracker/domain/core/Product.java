@@ -1,4 +1,4 @@
-package de.nikdev.foodtracker.item.domain;
+package de.nikdev.foodtracker.domain.core;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -8,7 +8,7 @@ import java.util.UUID;
  *
  * @param brand the brand, or {@code null} for unbranded food
  */
-public record Item(
+public record Product(
 		UUID id,
 		String name,
 		String brand,
