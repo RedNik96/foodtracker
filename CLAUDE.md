@@ -54,13 +54,6 @@ Start the app locally in one of two ways. Plain `spring-boot:run` without a prof
 
 Profiles prefixed with `env_` contain only environment-specific configuration, such as connections. Configuration of application behavior belongs in separate profiles without that prefix.
 
-## Test data
-
-- `src/test/resources/db/devdata`: fixed data for `spring-boot:test-run`, loaded by Flyway only in the `env_dev-testcontainers` profile. `DevDataTest` checks that it still fits the schema.
-- `src/test/resources/sql/<feature>`: rows that must already exist for a test case, attached with `@Sql` to the class or method.
-- Builders such as `ProductTestBuilder`: objects the test creates itself.
-- Tests start with an empty schema. `@DataJdbcTest` rolls back after each test; `@SpringBootTest` does not, so such tests need `@Transactional` or their own cleanup.
-
 ## Architecture
 
 - Spring Boot 4 splits starters by technology: this project uses `spring-boot-starter-webmvc` and the matching `spring-boot-starter-webmvc-test`, not the Boot 3 `spring-boot-starter-web` / `spring-boot-starter-test`. When adding a technology, add its matching `-test` starter too. Many test and auto-configuration classes also moved packages, so Boot 3 imports may not compile.
